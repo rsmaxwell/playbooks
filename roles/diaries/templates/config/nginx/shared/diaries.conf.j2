@@ -1,8 +1,37 @@
-# Diaries routes for a shared infrastructure Nginx container.
+# 0055-FEAT: Reader owns the public /diaries/ namespace.
+# Editor-specific legacy deep links are unambiguous and redirect temporarily.
+# The old /diaries/ editor landing page is intentionally the Reader home.
+location = /diaries {
+    return 302 /diaries/;
+}
+location = /diaries-editor {
+    return 302 /diaries-editor/;
+}
+location = /diaries-web {
+    return 302 /diaries/;
+}
+location ~ ^/diaries-web/(.*)$ {
+    return 302 /diaries/$1$is_args$args;
+}
+location ~ ^/diaries/(diary/.*|signin|register|diaries)/?$ {
+    return 302 /diaries-editor/$1$is_args$args;
+}
 
-location /diaries/ {
+location /diaries-editor/ {
     set $diaries_client_upstream http://diaries-client:8080;
     proxy_pass $diaries_client_upstream;
+
+    proxy_set_header Host              $host;
+    proxy_set_header X-Real-IP         $remote_addr;
+    proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Host  $host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-Port  $server_port;
+}
+
+location /diaries/ {
+    set $diaries_web_upstream http://diaries-web:8082;
+    proxy_pass $diaries_web_upstream;
 
     proxy_set_header Host              $host;
     proxy_set_header X-Real-IP         $remote_addr;
@@ -17,18 +46,6 @@ location /diaries-responder/ {
 
     rewrite ^/diaries-responder/(.*)$ /$1 break;
     proxy_pass $diaries_responder_upstream;
-
-    proxy_set_header Host              $host;
-    proxy_set_header X-Real-IP         $remote_addr;
-    proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Host  $host;
-    proxy_set_header X-Forwarded-Proto $scheme;
-    proxy_set_header X-Forwarded-Port  $server_port;
-}
-
-location /diaries-web {
-    set $diaries_web_upstream http://diaries-web:8082;
-    proxy_pass $diaries_web_upstream;
 
     proxy_set_header Host              $host;
     proxy_set_header X-Real-IP         $remote_addr;

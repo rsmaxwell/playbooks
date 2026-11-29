@@ -146,7 +146,7 @@ services:
     container_name: "{{ diaries_client_container_name }}"
     restart: unless-stopped
     volumes:
-      - "./config/client/config.json:/usr/share/nginx/html/diaries/assets/config.json:ro"
+      - "./config/client/config.json:/usr/share/nginx/html/diaries-editor/assets/config.json:ro"
 {% if diaries_frontend_mode == 'shared' %}
     networks:
       - default
@@ -156,7 +156,7 @@ services:
       test:
         [
           "CMD-SHELL",
-          "wget --quiet --spider http://localhost:8080/diaries/ || exit 1",
+          "wget --quiet --spider http://localhost:8080/diaries-editor/ || exit 1",
         ]
       interval: 10s
       timeout: 5s
@@ -186,7 +186,7 @@ services:
       test:
         [
           "CMD-SHELL",
-          "wget --quiet --spider http://localhost:8082/diaries-web/health/ready || exit 1",
+          "wget --quiet --spider http://localhost:8082/diaries/health/ready || exit 1",
         ]
       interval: 10s
       timeout: 5s
