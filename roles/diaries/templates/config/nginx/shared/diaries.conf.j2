@@ -2,18 +2,23 @@
 # Editor-specific legacy deep links are unambiguous and redirect temporarily.
 # The old /diaries/ editor landing page is intentionally the Reader home.
 location = /diaries {
+    absolute_redirect off;
     return 302 /diaries/;
 }
 location = /diaries-editor {
+    absolute_redirect off;
     return 302 /diaries-editor/;
 }
 location = /diaries-web {
+    absolute_redirect off;
     return 302 /diaries/;
 }
 location ~ ^/diaries-web/(.*)$ {
+    absolute_redirect off;
     return 302 /diaries/$1$is_args$args;
 }
 location ~ ^/diaries/(diary/.*|signin|register|diaries)/?$ {
+    absolute_redirect off;
     return 302 /diaries-editor/$1$is_args$args;
 }
 
