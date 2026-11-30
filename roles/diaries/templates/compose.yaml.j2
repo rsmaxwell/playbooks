@@ -19,7 +19,7 @@ services:
     image: nginx
     restart: unless-stopped
     depends_on:
-      diaries-client:
+      diaries-editor:
         condition: service_healthy
       diaries-responder:
         condition: service_healthy
@@ -141,9 +141,9 @@ services:
       retries: 12
       start_period: 20s
 
-  diaries-client:
-    image: "{{ diaries_client_image_name }}:{{ diaries_client_image_tag }}"
-    container_name: "{{ diaries_client_container_name }}"
+  diaries-editor:
+    image: "{{ diaries_editor_image_name }}:{{ diaries_editor_image_tag }}"
+    container_name: "{{ diaries_editor_container_name }}"
     restart: unless-stopped
     volumes:
       - "./config/client/config.json:/usr/share/nginx/html/diaries-editor/assets/config.json:ro"
@@ -163,9 +163,9 @@ services:
       retries: 12
       start_period: 20s
 
-  diaries-web:
-    image: "{{ diaries_web_image_name }}:{{ diaries_web_image_tag }}"
-    container_name: "{{ diaries_web_container_name }}"
+  diaries-reader:
+    image: "{{ diaries_reader_image_name }}:{{ diaries_reader_image_tag }}"
+    container_name: "{{ diaries_reader_container_name }}"
     restart: unless-stopped
     depends_on:
       diaries-mqtt:

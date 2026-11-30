@@ -28,7 +28,7 @@ require_env \
 
 
 echo "build the docker image"
-output="$(docker build --tag rsmaxwell/diaries-client .)"
+output="$(docker build --tag rsmaxwell/diaries-editor .)"
 result=$?
 if [ "${result}" -ne 0 ]; then
     echo "Error: $0[${LINENO}]"
@@ -48,7 +48,7 @@ fi
 
 
 echo "push the image to DockerHub"
-output="$(docker push rsmaxwell/diaries-client)"
+output="$(docker push rsmaxwell/diaries-editor)"
 result=$?
 if [ "${result}" -ne 0 ]; then
     echo "Error: $0[${LINENO}]"

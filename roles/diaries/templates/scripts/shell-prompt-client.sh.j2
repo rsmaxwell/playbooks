@@ -12,7 +12,7 @@ set -euo pipefail
 #   - locates the installed Diaries project;
 #   - validates the generated Compose and environment files;
 #   - validates the resolved Compose configuration;
-#   - checks that the diaries-client service is present and running;
+#   - checks that the diaries-editor service is present and running;
 #   - opens an interactive /bin/sh session in that container.
 #
 # Typical commands after entering the container include:
@@ -29,7 +29,7 @@ set -euo pipefail
 PROJECT_DIR="{{ diaries_project_dir }}"
 COMPOSE_FILE="${PROJECT_DIR}/compose.yaml"
 ENV_FILE="${PROJECT_DIR}/.env"
-SERVICE="diaries-client"
+SERVICE="diaries-editor"
 
 
 # ------------------------------------------------------------------------------

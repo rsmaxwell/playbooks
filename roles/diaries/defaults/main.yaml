@@ -84,21 +84,21 @@ diaries_shared_frontend_error_log: "{{ diaries_shared_frontend_log_dir }}/error.
 diaries_cloudflare_tunnel_enabled: "{{ enable_cloudflare_tunnel | default(false) }}"
 
 diaries_responder_container_name: diaries-responder
-diaries_client_container_name: diaries-client
-diaries_web_container_name: diaries-web
+diaries_editor_container_name: diaries-editor
+diaries_reader_container_name: diaries-reader
 
 # Browser-visible responder Files route used by diaries-web for catalogue Images.
 # This is emitted into content.filesPath in the generated production web config.
 diaries_web_files_path: "files"
 
-diaries_client_image_name: rsmaxwell/diaries-client
-diaries_client_image_tag: "0.0.9-build-85"
+diaries_editor_image_name: rsmaxwell/diaries-editor
+diaries_editor_image_tag: "0.0.9-build-86"
 
 diaries_responder_image_name: rsmaxwell/diaries-responder
 diaries_responder_image_tag: "0.0.9-build-88"
 
-diaries_web_image_name: rsmaxwell/diaries-web
-diaries_web_image_tag: "0.0.9-build-17"
+diaries_reader_image_name: rsmaxwell/diaries-reader
+diaries_reader_image_tag: "0.0.9-build-18"
 
 diaries_hostname: "pluto.rsmaxwell.co.uk"
 

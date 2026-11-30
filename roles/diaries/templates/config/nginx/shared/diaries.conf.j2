@@ -23,8 +23,8 @@ location ~ ^/diaries/(diary/.*|signin|register|diaries)/?$ {
 }
 
 location /diaries-editor/ {
-    set $diaries_client_upstream http://diaries-client:8080;
-    proxy_pass $diaries_client_upstream;
+    set $diaries_editor_upstream http://diaries-editor:8080;
+    proxy_pass $diaries_editor_upstream;
 
     proxy_set_header Host              $host;
     proxy_set_header X-Real-IP         $remote_addr;
@@ -35,8 +35,8 @@ location /diaries-editor/ {
 }
 
 location /diaries/ {
-    set $diaries_web_upstream http://diaries-web:8082;
-    proxy_pass $diaries_web_upstream;
+    set $diaries_reader_upstream http://diaries-reader:8082;
+    proxy_pass $diaries_reader_upstream;
 
     proxy_set_header Host              $host;
     proxy_set_header X-Real-IP         $remote_addr;
