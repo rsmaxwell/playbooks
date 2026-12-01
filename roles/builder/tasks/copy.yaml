@@ -62,9 +62,11 @@
     src: "{{ item.path }}.j2"
     dest: "{{ builder_project_dir }}/{{ item.path }}"
     mode: "{{ item.mode }}"
+  no_log: true
+  diff: false
   loop:
     - { path: "files/cluster.yaml", mode: '0664' }
-    - { path: "files/jenkins.yaml", mode: '0664' }
+    - { path: "files/jenkins.yaml", mode: '0600' }
     - { path: "files/gradle.properties", mode: '0664' }
     - { path: "files/settings.xml", mode: '0664' }
     - { path: "files/maven-repository-info", mode: '0664' }

@@ -13,6 +13,6 @@ cd -- "$playbooks_dir" || exit 1
 
 host="mars"
 
-ansible-playbook setup.yaml --limit ${host}
+ansible-playbook setup.yaml --limit "${host}" --vault-password-file "$HOME/.vault_pass.txt"
 
 

@@ -13,6 +13,6 @@ cd -- "$playbooks_dir" || exit 1
 
 host="mars-bootstrap"
 
-ansible-playbook bootstrap.yaml --limit ${host} --ask-pass --ask-become-pass
+ansible-playbook bootstrap.yaml --limit "${host}" --ask-pass --ask-become-pass --vault-password-file "$HOME/.vault_pass.txt"
 
 
