@@ -13,5 +13,5 @@ cd -- "$playbooks_dir" || exit 1
 
 host="pluto"
 
-ansible-playbook builder.yaml --limit ${host} --vault-password-file ~/.vault_pass.txt
+ansible-playbook builder.yaml --limit "${host}" --vault-password-file ~/.vault_pass.txt "$@"
 

@@ -12,7 +12,7 @@ require_env() {
 
 
 echo "Change to the image directory under the builder project"
-cd "{{ builder_project_dir }}/images/diaries-client" || {
+cd "{{ builder_project_dir }}/images/diaries-editor" || {
     echo "Error: $0[${LINENO}]"
     exit 2
 }

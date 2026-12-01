@@ -74,13 +74,9 @@ if (item == null) {
 }
 
 def currentNext = item.getNextBuildNumber()
-def last = item.getLastBuild()
-def lastNum = (last != null ? last.getNumber() : 0)
-
-// Guardrails: don't go backwards; don't set <= last build
-def effective = desiredNext
-if (effective <= lastNum) effective = lastNum + 1
-if (effective < currentNext) effective = currentNext
+// Jenkins nextBuildNumber already accounts for recorded builds.
+// Never move backwards; published artifacts may only advance it.
+def effective = Math.max(desiredNext, currentNext)
 
 item.updateNextBuildNumber(effective)
 item.save()
@@ -122,8 +118,8 @@ case "$rc" in
   0) ;;
   1)
     # metadata not found (HTTP 404)
-    err "Metadata not found for ${DEP_GROUP}:${DEP_ARTIFACT} at ${ARCHIVA_REPO_URL}"
-    exit 1
+    echo "NO PUBLISHED ARTIFACTS: ${DEP_GROUP}:${DEP_ARTIFACT} at ${ARCHIVA_REPO_URL}; leaving Jenkins nextBuildNumber unchanged" >&2
+    exit 0
     ;;
   2)
     err "Error resolving metadata for ${DEP_GROUP}:${DEP_ARTIFACT} at ${ARCHIVA_REPO_URL}"

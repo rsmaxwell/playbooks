@@ -4,12 +4,29 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 
-cd ~/projects/builder
+cd "$(dirname "$SCRIPT_DIR")"
 host="{{ jenkins_ssh_host }}"
 
 
 
-cat groovy/enable-builtin-executors.groovy | ssh "${host}" groovy =
+for dependency in groovy/enable-builtin-executors.groovy groovy/disable-builtin-executors.groovy; do
+  [[ -f "$dependency" ]] || { echo "ERROR: missing $dependency" >&2; exit 2; }
+done
+ssh -o BatchMode=yes "$host" who-am-i >/dev/null || { echo "ERROR: Jenkins SSH unavailable: $host" >&2; exit 2; }
+# Always restore the normal Jenkins executor configuration, including on failure.
+# Preserve the original exit status, unless cleanup itself fails after success.
+cleanup_executors() {
+  local rc="$1"
+  trap - EXIT
+  if ! ssh "$host" groovy = < groovy/disable-builtin-executors.groovy; then
+    echo "ERROR: Failed to disable Jenkins built-in executors" >&2
+    if (( rc == 0 )); then rc=1; fi
+  fi
+  exit "$rc"
+}
+trap 'cleanup_executors "$?"' EXIT
+
+ssh "$host" groovy = < groovy/enable-builtin-executors.groovy
 
 # Find all groovy job definitions safely (handles spaces)
 exec 3< <(find jobs -name '*.groovy' -print0)
@@ -25,7 +42,7 @@ while IFS= read -r -d '' -u 3 groovy_file; do
 
   # Wait until the real job is not indexing / not building / not queued
   # (This prevents helper scripts from running too early.)
-  "${SCRIPT_DIR}/wait-for-job-quiet.sh" -H "$host" -j "$name" -t 1200 -i 5 || true
+  "${SCRIPT_DIR}/wait-for-job-quiet.sh" -H "$host" -j "$name" -t 1200 -i 5
 
   # Run any *.sh scripts in the same directory as the groovy file
   shopt -s nullglob
@@ -51,13 +68,19 @@ while IFS= read -r -d '' -u 3 groovy_file; do
           :
         else
           rc=$?
-          echo "WARNING: job helper failed (rc=$rc): $script (job=$name). Continuing..." >&2
+          echo "ERROR: job helper failed (rc=$rc): $script (job=$name)" >&2
+          exit "$rc"
         fi
       )
     done
   fi
 {% endraw %}
+  # Restore numbering from branch metadata, including Docker published tags.
+  while IFS= read -r -d '' metadata; do
+    echo "Restoring Jenkins build number from $metadata" >&2
+    "${SCRIPT_DIR}/restore-job-build-number.sh" "$metadata" "$host"
+  done < <(find "$parent_dir" -mindepth 2 -maxdepth 2 -name job.json -print0 | sort -z)
 done
 exec 3<&-
 
-cat groovy/disable-builtin-executors.groovy | ssh "${host}" groovy =
+# EXIT trap restores Jenkins executor configuration.

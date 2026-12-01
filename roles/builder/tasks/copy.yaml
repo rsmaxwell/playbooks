@@ -28,7 +28,7 @@
     - "{{ builder_project_dir }}/helm/builder/templates"
     - "{{ builder_project_dir }}/nginx"
     - "{{ builder_project_dir }}/images"
-    - "{{ builder_project_dir }}/images/diaries-client"
+    - "{{ builder_project_dir }}/images/diaries-editor"
 
 
 - name: builder:copy | Synchronize files
@@ -38,6 +38,8 @@
     rsync_opts:
       - "--omit-dir-times"
   register: result
+  tags:
+    - builder-jobs
 
 - name: builder:copy | Debug sync output
   ansible.builtin.debug:
@@ -66,7 +68,6 @@
     - { path: "files/gradle.properties", mode: '0664' }
     - { path: "files/settings.xml", mode: '0664' }
     - { path: "files/maven-repository-info", mode: '0664' }
-    - { path: "scripts/create-jobs.sh", mode: '0744' }
     - { path: "scripts/update-jenkins-credentials.sh", mode: '0744' }
     - { path: "scripts/update-jenkins-credentials-test.sh", mode: '0744' }
     - { path: "scripts/list-jenkins-credentials.sh", mode: '0744' }
@@ -76,10 +77,18 @@
     - { path: "groovy/update-jenkins-credentials.groovy", mode: '0664' }
     - { path: "groovy/list-jenkins-credentials.groovy", mode: '0664' }
     - { path: "images/.env", mode: '0664' }
-    - { path: "images/diaries-client/build.sh", mode: '0744' }
+    - { path: "images/diaries-editor/build.sh", mode: '0744' }
     - { path: "images/jenkins/build.sh", mode: '0744' }
     - { path: "images/jenkins/Dockerfile", mode: '0644' }
 
+
+- name: builder:copy | Template Jenkins job seeding script
+  ansible.builtin.template:
+    src: "scripts/create-jobs.sh.j2"
+    dest: "{{ builder_project_dir }}/scripts/create-jobs.sh"
+    mode: '0744'
+  tags:
+    - builder-jobs
 
 
 - name: builder:copy | Install the nginx systemd unit

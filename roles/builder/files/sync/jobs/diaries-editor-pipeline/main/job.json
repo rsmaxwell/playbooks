@@ -1,0 +1,5 @@
+{
+  "jobName": "diaries-editor-pipeline",
+  "jenkins": { "jobFullName": "diaries-editor-pipeline/main" },
+  "dockerImages": [{ "image": "rsmaxwell/diaries-editor" }]
+}
