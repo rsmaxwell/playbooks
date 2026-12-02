@@ -1,4 +1,4 @@
-#1/bin/bash
+#!/bin/bash
 
 cd ~/projects/builder
 
@@ -58,6 +58,14 @@ result=$?
 if [ ! ${result} -eq 0 ]; then
     echo "Error: $0[${LINENO}]: ${result}"
     echo "error installing helm chart 'builder'"
+    exit 1
+fi
+
+echo "provision Gradle homes after Helm upgrade (no PVC recreation)"
+./scripts/provision-gradle-homes.sh
+result=$?
+if [ ! ${result} -eq 0 ]; then
+    echo "Error: Gradle PVC provisioning failed"
     exit 1
 fi
 

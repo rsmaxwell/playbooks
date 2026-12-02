@@ -67,7 +67,7 @@
   loop:
     - { path: "files/cluster.yaml", mode: '0664' }
     - { path: "files/jenkins.yaml", mode: '0600' }
-    - { path: "files/gradle.properties", mode: '0664' }
+    - { path: "files/gradle.properties", mode: '0600' }
     - { path: "files/settings.xml", mode: '0664' }
     - { path: "files/maven-repository-info", mode: '0664' }
     - { path: "scripts/update-jenkins-credentials.sh", mode: '0744' }

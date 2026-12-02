@@ -180,51 +180,11 @@ if [ ! ${result} -eq 0 ]; then
     exit 1
 fi
 
-echo "get the id of the 'gradle-helper' pod" 
-podid=$(kubectl get pods --selector=app=gradle-helper --output=jsonpath="{.items[].metadata.name}")
+echo "provision Gradle homes on the shared PVC"
+./scripts/provision-gradle-homes.sh
 result=$?
 if [ ! ${result} -eq 0 ]; then
-    echo "Error: $0[${LINENO}]: ${result}"
-    exit 1
-fi
-
-echo "copy 'setup-gradle-home.sh' to the pod" 
-kubectl cp files/setup-gradle-home.sh ${podid}:/root/
-result=$?
-if [ ! ${result} -eq 0 ]; then
-    echo "Error: $0[${LINENO}]: ${result}"
-    exit 1
-fi
-
-echo "setup the '/home/gradle' directory" 
-kubectl exec -it ${podid} -- bash -c "/root/setup-gradle-home.sh"
-result=$?
-if [ ! ${result} -eq 0 ]; then
-    echo "Error: $0[${LINENO}]: ${result}"
-    exit 1
-fi
-
-echo "copy 'gradle.properties' file to the pod" 
-kubectl cp files/gradle.properties ${podid}:/home/gradle/.gradle/
-result=$?
-if [ ! ${result} -eq 0 ]; then
-    echo "Error: $0[${LINENO}]: ${result}"
-    exit 1
-fi
-
-echo "set owner for the 'gradle.properties' file" 
-kubectl exec -it ${podid} -- bash -c "chown 1000:1000 /home/gradle/.gradle/gradle.properties"
-result=$?
-if [ ! ${result} -eq 0 ]; then
-    echo "Error: $0[${LINENO}]: ${result}"
-    exit 1
-fi
-
-echo "set permissions for the 'gradle.properties' file" 
-kubectl exec -it ${podid} -- bash -c "chmod 600 /home/gradle/.gradle/gradle.properties"
-result=$?
-if [ ! ${result} -eq 0 ]; then
-    echo "Error: $0[${LINENO}]: ${result}"
+    echo "Error: Gradle PVC provisioning failed"
     exit 1
 fi
 
