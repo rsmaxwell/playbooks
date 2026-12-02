@@ -59,6 +59,26 @@ docker compose --file "${COMPOSE_FILE}" --env-file "${ENV_FILE}" config --quiet
 echo "Pulling configured Diaries images..."
 docker compose --file "${COMPOSE_FILE}" --env-file "${ENV_FILE}" pull
 
+# A failed startup may leave running containers with stale
+# configuration bind mounts. Use the normal shutdown procedure
+# to remove them while preserving persistent volumes.
+cleanup_failed_startup() {
+    local rc=$?
+    trap - EXIT
+
+    if (( rc != 0 )); then
+        echo "ERROR: Diaries startup failed; cleaning up." >&2
+
+        if ! "${PROJECT_DIR}/scripts/stop.sh"; then
+            echo "ERROR: Startup cleanup failed." >&2
+        fi
+    fi
+
+    exit "$rc"
+}
+
+trap cleanup_failed_startup EXIT
+
 echo "Starting Diaries services..."
 docker compose --file "${COMPOSE_FILE}" --env-file "${ENV_FILE}" \
     up --detach --remove-orphans --wait

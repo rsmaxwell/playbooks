@@ -4,9 +4,9 @@ set -euo pipefail
 
 # Stop the installed Diaries production stack.
 #
-# In shared frontend mode the Nginx route is removed before the application
-# containers are stopped so the shared infrastructure configuration never
-# points at services which are deliberately offline.
+# In shared frontend mode, attempt to deactivate the Nginx route before
+# stopping containers. Frontend errors must not prevent container cleanup,
+# but are reported through a non-zero exit status.
 
 PROJECT_DIR="{{ diaries_project_dir }}"
 COMPOSE_FILE="${PROJECT_DIR}/compose.yaml"
@@ -24,13 +24,18 @@ if [[ ! -f "${ENV_FILE}" ]]; then
     exit 1
 fi
 
+shutdown_rc=0
+
 if [[ "${FRONTEND_MODE}" == "shared" ]]; then
     echo "Deactivating Diaries routes in shared Nginx..."
-    rm -f "${SHARED_LOCATION_FILE}"
+    rm -f "${SHARED_LOCATION_FILE}" || shutdown_rc=1
 
     if docker inspect -f '{% raw %}{{.State.Running}}{% endraw %}' "${SHARED_NGINX_CONTAINER}" 2>/dev/null | grep -qx 'true'; then
-        docker exec "${SHARED_NGINX_CONTAINER}" nginx -t
-        docker exec "${SHARED_NGINX_CONTAINER}" nginx -s reload
+        if docker exec "${SHARED_NGINX_CONTAINER}" nginx -t; then
+            docker exec "${SHARED_NGINX_CONTAINER}" nginx -s reload || shutdown_rc=1
+        else
+            shutdown_rc=1
+        fi
     else
         echo "Shared Nginx is not running; the Diaries route symlink was still removed."
     fi
@@ -39,5 +44,10 @@ fi
 cd "${PROJECT_DIR}"
 echo "Stopping Diaries services..."
 docker compose --file "${COMPOSE_FILE}" --env-file "${ENV_FILE}" down --remove-orphans
+
+if (( shutdown_rc != 0 )); then
+    echo "ERROR: Containers stopped, but frontend deactivation failed." >&2
+    exit "$shutdown_rc"
+fi
 
 echo "Diaries stack stopped successfully."

@@ -76,6 +76,7 @@
       - "--filter=protect_/shell-prompt-mosquitto.sh"
       - "--filter=protect_/shell-prompt-responder.sh"
       - "--filter=protect_/shell-prompt-editor.sh"
+      - "--filter=protect_/shell-prompt-reader.sh"
       - "--filter=protect_/shell-prompt-nginx.sh"
   register: scripts_sync_result
   notify: Restart diaries stack
@@ -98,6 +99,16 @@
     - { path: "config/nginx/config/conf.d/site.conf", mode: "0644" }
     - { path: "config/nginx/html/files/index.html", mode: "0644" }
     - { path: "config/reader/diaries-reader.json", mode: '0644' }
+  notify: Restart diaries stack
+
+- name: diaries:copy | Template operator scripts
+  tags:
+    - diaries-operator-scripts
+  ansible.builtin.template:
+    src: "{{ item.path }}.j2"
+    dest: "{{ diaries_project_dir }}/{{ item.path }}"
+    mode: "{{ item.mode }}"
+  loop:
     - { path: "scripts/start.sh", mode: '0744' }
     - { path: "scripts/stop.sh", mode: '0744' }
     - { path: "scripts/status.sh", mode: '0744' }
@@ -106,9 +117,8 @@
     - { path: "scripts/shell-prompt-mosquitto.sh", mode: '0744' }
     - { path: "scripts/shell-prompt-responder.sh", mode: '0744' }
     - { path: "scripts/shell-prompt-editor.sh", mode: '0744' }
+    - { path: "scripts/shell-prompt-reader.sh", mode: '0744' }
     - { path: "scripts/shell-prompt-nginx.sh", mode: '0744' }
-  notify: Restart diaries stack
-
 
 - name: diaries:copy | Validate rendered mutable Files selector in .env
   ansible.builtin.command:
