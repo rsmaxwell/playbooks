@@ -9,7 +9,7 @@
     - "{{ projects_dir }}"
     - "{{ diaries_project_dir }}"
     - "{{ diaries_project_dir }}/config"
-    - "{{ diaries_project_dir }}/config/client"
+    - "{{ diaries_project_dir }}/config/editor"
     - "{{ diaries_project_dir }}/config/responder"
     - "{{ diaries_project_dir }}/config/nginx"
     - "{{ diaries_project_dir }}/config/nginx/config"
@@ -21,7 +21,7 @@
     - "{{ diaries_project_dir }}/config/nginx/log"
     - "{{ diaries_project_dir }}/config/mosquitto"
     - "{{ diaries_project_dir }}/config/postgres"
-    - "{{ diaries_project_dir }}/config/web"
+    - "{{ diaries_project_dir }}/config/reader"
     - "{{ diaries_project_dir }}/data"
     - "{{ diaries_project_dir }}/data/postgres"
     - "{{ diaries_project_dir }}/data/mosquitto"
@@ -75,7 +75,7 @@
       - "--filter=protect_/shell-prompt-database.sh"
       - "--filter=protect_/shell-prompt-mosquitto.sh"
       - "--filter=protect_/shell-prompt-responder.sh"
-      - "--filter=protect_/shell-prompt-client.sh"
+      - "--filter=protect_/shell-prompt-editor.sh"
       - "--filter=protect_/shell-prompt-nginx.sh"
   register: scripts_sync_result
   notify: Restart diaries stack
@@ -93,11 +93,11 @@
   loop:
     - { path: "compose.yaml", mode: '0664' }
     - { path: ".env", mode: '0600' }
-    - { path: "config/client/config.json", mode: '0644' }
+    - { path: "config/editor/config.json", mode: '0644' }
     - { path: "config/responder/responder.json", mode: '0644' }
     - { path: "config/nginx/config/conf.d/site.conf", mode: "0644" }
     - { path: "config/nginx/html/files/index.html", mode: "0644" }
-    - { path: "config/web/diaries-web.json", mode: '0644' }
+    - { path: "config/reader/diaries-reader.json", mode: '0644' }
     - { path: "scripts/start.sh", mode: '0744' }
     - { path: "scripts/stop.sh", mode: '0744' }
     - { path: "scripts/status.sh", mode: '0744' }
@@ -105,7 +105,7 @@
     - { path: "scripts/shell-prompt-database.sh", mode: '0744' }
     - { path: "scripts/shell-prompt-mosquitto.sh", mode: '0744' }
     - { path: "scripts/shell-prompt-responder.sh", mode: '0744' }
-    - { path: "scripts/shell-prompt-client.sh", mode: '0744' }
+    - { path: "scripts/shell-prompt-editor.sh", mode: '0744' }
     - { path: "scripts/shell-prompt-nginx.sh", mode: '0744' }
   notify: Restart diaries stack
 

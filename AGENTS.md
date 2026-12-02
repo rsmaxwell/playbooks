@@ -225,11 +225,14 @@ Application image names and default release tags should be easy to understand.
 For independently versioned components, prefer explicit variables such as:
 
 ```text
-diaries_client_image_name
-diaries_client_image_tag
+diaries_editor_image_name
+diaries_editor_image_tag
 
 diaries_responder_image_name
 diaries_responder_image_tag
+
+diaries_reader_image_name
+diaries_reader_image_tag
 
 ledger_client_image_name
 ledger_client_image_tag

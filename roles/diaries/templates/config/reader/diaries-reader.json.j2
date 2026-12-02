@@ -8,7 +8,7 @@
   "mqtt": {
     "host": "diaries-mqtt",
     "port": 1883,
-    "clientId": "diaries-web",
+    "clientId": "diaries-reader",
     "topicPrefix": "diaries",
     "keepAliveSeconds": 30,
     "connectTimeoutSeconds": 10,
@@ -23,7 +23,7 @@
     "responderBaseUrl": "http://diaries-responder:8081",
     "publicResponderBaseUrl": "https://{{ diaries_hostname }}/diaries-responder",
     "diariesPath": "diaries",
-    "filesPath": "{{ diaries_web_files_path }}"
+    "filesPath": "{{ diaries_reader_files_path }}"
   },
   "site": {
     "title": "Diaries",

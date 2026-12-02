@@ -1,4 +1,4 @@
-user diaries-client
+user diaries-editor
 topic write diaries/rpc/request
 pattern read diaries/rpc/%c/response
 topic read diaries/diaries/#
@@ -23,7 +23,7 @@ topic readwrite diaries/people/#
 topic readwrite diaries/roles/#
 topic readwrite diaries/images/+
 
-user diaries-web
+user diaries-reader
 topic deny diaries/rpc/#
 topic read diaries/diaries/+
 topic read diaries/pages/+

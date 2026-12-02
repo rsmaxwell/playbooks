@@ -87,9 +87,9 @@ diaries_responder_container_name: diaries-responder
 diaries_editor_container_name: diaries-editor
 diaries_reader_container_name: diaries-reader
 
-# Browser-visible responder Files route used by diaries-web for catalogue Images.
+# Browser-visible responder Files route used by diaries-reader for catalogue Images.
 # This is emitted into content.filesPath in the generated production web config.
-diaries_web_files_path: "files"
+diaries_reader_files_path: "files"
 
 diaries_editor_image_name: rsmaxwell/diaries-editor
 diaries_editor_image_tag: "0.0.9-build-89"

@@ -146,7 +146,7 @@ services:
     container_name: "{{ diaries_editor_container_name }}"
     restart: unless-stopped
     volumes:
-      - "./config/client/config.json:/usr/share/nginx/html/diaries-editor/assets/config.json:ro"
+      - "./config/editor/config.json:/usr/share/nginx/html/diaries-editor/assets/config.json:ro"
 {% if diaries_frontend_mode == 'shared' %}
     networks:
       - default
@@ -173,10 +173,10 @@ services:
       diaries-responder:
         condition: service_healthy
     environment:
-      DIARIES_WEB_MQTT_USERNAME: "{{ mosquitto_web_user }}"
-      DIARIES_WEB_MQTT_PASSWORD: "{{ mosquitto_web_password }}"
+      DIARIES_READER_MQTT_USERNAME: "{{ mosquitto_reader_user }}"
+      DIARIES_READER_MQTT_PASSWORD: "{{ mosquitto_reader_password }}"
     volumes:
-      - "./config/web/diaries-web.json:/config/diaries-web.json:ro"
+      - "./config/reader/diaries-reader.json:/config/diaries-reader.json:ro"
 {% if diaries_frontend_mode == 'shared' %}
     networks:
       - default

@@ -27,7 +27,7 @@ TEMPLATED_SCRIPTS = {
     "shell-prompt-database.sh",
     "shell-prompt-mosquitto.sh",
     "shell-prompt-responder.sh",
-    "shell-prompt-client.sh",
+    "shell-prompt-editor.sh",
     "shell-prompt-nginx.sh",
 }
 SUPPORTED_SCRIPTS = {
@@ -110,15 +110,15 @@ def main() -> int:
                 "production broker keeps the complete retained-snapshot flow-control policy")
         require("max_queued_messages 10000" not in mosquitto,
                 "production broker has no historical 10,000-message truncation ceiling")
-        client_acl = acl_user_block(acl, "diaries-client")
+        editor_acl = acl_user_block(acl, "diaries-editor")
         responder_acl = acl_user_block(acl, "diaries-responder")
-        web_acl = acl_user_block(acl, "diaries-web")
-        require("topic read diaries/images/+" in client_acl,
-                "production diaries-client can read canonical retained Image metadata")
+        reader_acl = acl_user_block(acl, "diaries-reader")
+        require("topic read diaries/images/+" in editor_acl,
+                "production diaries-editor can read canonical retained Image metadata")
         require("topic readwrite diaries/images/+" in responder_acl,
                 "production diaries-responder can publish canonical retained Image metadata")
-        require("topic read diaries/images/+" in web_acl,
-                "production diaries-web can read canonical retained Image metadata")
+        require("topic read diaries/images/+" in reader_acl,
+                "production diaries-reader can read canonical retained Image metadata")
         require("Validate retained-snapshot broker flow-control policy" in copy_tasks and
                 "max_queued_messages[[:space:]]+0" in copy_tasks,
                 "Ansible validates the deployed retained-snapshot broker policy")

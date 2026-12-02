@@ -10,12 +10,12 @@
         that:
           - mosquitto_admin_user | string | length > 0
           - mosquitto_admin_password | string | length > 0
-          - mosquitto_client_user | string | length > 0
-          - mosquitto_client_password | string | length > 0
+          - mosquitto_editor_user | string | length > 0
+          - mosquitto_editor_password | string | length > 0
           - mosquitto_responder_user | string | length > 0
           - mosquitto_responder_password | string | length > 0
-          - mosquitto_web_user | string | length > 0
-          - mosquitto_web_password | string | length > 0
+          - mosquitto_reader_user | string | length > 0
+          - mosquitto_reader_password | string | length > 0
           - mosquitto_health_username | string | length > 0
           - mosquitto_health_password | string | length > 0
         quiet: true
@@ -29,12 +29,12 @@
             [
               mosquitto_admin_user,
               mosquitto_admin_password,
-              mosquitto_client_user,
-              mosquitto_client_password,
+              mosquitto_editor_user,
+              mosquitto_editor_password,
               mosquitto_responder_user,
               mosquitto_responder_password,
-              mosquitto_web_user,
-              mosquitto_web_password,
+              mosquitto_reader_user,
+              mosquitto_reader_password,
               mosquitto_health_username,
               mosquitto_health_password
             ]
@@ -102,9 +102,9 @@
           ansible.builtin.copy:
             content: |
               {{ mosquitto_admin_user }}:{{ mosquitto_admin_password }}
-              {{ mosquitto_client_user }}:{{ mosquitto_client_password }}
+              {{ mosquitto_editor_user }}:{{ mosquitto_editor_password }}
               {{ mosquitto_responder_user }}:{{ mosquitto_responder_password }}
-              {{ mosquitto_web_user }}:{{ mosquitto_web_password }}
+              {{ mosquitto_reader_user }}:{{ mosquitto_reader_password }}
               {{ mosquitto_health_username }}:{{ mosquitto_health_password }}
             dest: "{{ mosquitto_pw_target_tmp.path }}"
             owner: root

@@ -50,7 +50,7 @@ writing disabled. Do not roll back to pre-0051 binaries after extension-format
 records have been written. Use supported compatible builds and verified matched
 database/Files backup/restore procedures for recovery.
 
-The production `diaries-client` MQTT identity must also have narrow read access to `diaries/images/+`. IMAGE Fragments resolve `imageId` through those retained catalogue metadata topics; RPC access and Fragment-topic access are not sufficient. Mosquitto file ACLs may acknowledge a subscription while silently withholding unauthorized retained messages, so the permanent deployment-contract regression verifies this client permission explicitly.
+The production `diaries-editor` MQTT identity must also have narrow read access to `diaries/images/+`. IMAGE Fragments resolve `imageId` through those retained catalogue metadata topics; RPC access and Fragment-topic access are not sufficient. Mosquitto file ACLs may acknowledge a subscription while silently withholding unauthorized retained messages, so the permanent deployment-contract regression verifies this client permission explicitly.
 
 ## Changing storage selection
 
