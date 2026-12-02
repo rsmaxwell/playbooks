@@ -14,11 +14,6 @@
   tags:
     - complete-backup-schedule
 
-- name: diaries:unattended-backup | Flush unit changes before timer state
-  ansible.builtin.meta: flush_handlers
-  tags:
-    - complete-backup-schedule
-
 - name: diaries:unattended-backup | Apply explicit complete-backup schedule state
   become: true
   ansible.builtin.systemd:
