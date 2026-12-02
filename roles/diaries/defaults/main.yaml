@@ -92,13 +92,13 @@ diaries_reader_container_name: diaries-reader
 diaries_reader_files_path: "files"
 
 diaries_editor_image_name: rsmaxwell/diaries-editor
-diaries_editor_image_tag: "0.0.9-build-89"
+diaries_editor_image_tag: "0.0.9-build-90"
 
 diaries_responder_image_name: rsmaxwell/diaries-responder
-diaries_responder_image_tag: "0.0.9-build-88"
+diaries_responder_image_tag: "0.0.9-build-90"
 
 diaries_reader_image_name: rsmaxwell/diaries-reader
-diaries_reader_image_tag: "0.0.9-build-22"
+diaries_reader_image_tag: "0.0.9-build-23"
 
 diaries_hostname: "pluto.rsmaxwell.co.uk"
 

@@ -19,8 +19,8 @@ topic readwrite diaries/#
 topic readwrite test/#
 
 
-# This only affects clients with username "diaries-client".
-user diaries-client
+# This only affects clients with username "diaries-editor".
+user diaries-editor
 topic write diaries/rpc/request
 pattern read diaries/rpc/%c/response
 topic read diaries/diaries/#
