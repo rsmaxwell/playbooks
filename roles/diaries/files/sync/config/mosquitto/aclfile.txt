@@ -10,6 +10,7 @@ topic read diaries/dates/#
 topic read diaries/years/#
 
 user diaries-responder
+topic write diaries/manifest
 topic read diaries/rpc/request
 topic write diaries/rpc/+/response
 topic readwrite diaries-sync/#
@@ -24,6 +25,7 @@ topic readwrite diaries/roles/#
 topic readwrite diaries/images/+
 
 user diaries-reader
+topic read diaries/manifest
 topic deny diaries/rpc/#
 topic read diaries/diaries/+
 topic read diaries/pages/+
