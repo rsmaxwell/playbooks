@@ -95,7 +95,7 @@ diaries_editor_image_name: rsmaxwell/diaries-editor
 diaries_editor_image_tag: "0.0.9-build-93"
 
 diaries_responder_image_name: rsmaxwell/diaries-responder
-diaries_responder_image_tag: "0.0.9-build-94"
+diaries_responder_image_tag: "0.0.9-build-95"
 
 diaries_reader_image_name: rsmaxwell/diaries-reader
 diaries_reader_image_tag: "0.0.9-build-29"
