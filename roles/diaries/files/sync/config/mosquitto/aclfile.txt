@@ -36,6 +36,8 @@ topic read diaries/years/#
 
 user diaries-health
 topic read $SYS/broker/version
+topic write diaries/rpc/request
+pattern read diaries/rpc/%c/response
 
 user admin
 topic read diaries/#

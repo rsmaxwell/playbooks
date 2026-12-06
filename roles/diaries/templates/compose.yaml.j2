@@ -106,6 +106,8 @@ services:
         condition: service_healthy
     environment:
       CONFIG_FILE: /config/responder.json
+      DIARIES_MQTT_HEALTH_USERNAME: "{{ mosquitto_health_username }}"
+      DIARIES_MQTT_HEALTH_PASSWORD: "{{ mosquitto_health_password }}"
     volumes:
       - "./config/responder/responder.json:/config/responder.json:ro"
 
@@ -131,11 +133,11 @@ services:
       test:
         - CMD-SHELL
         - >-
-          curl
-          --silent
-          --show-error
-          --output /dev/null
-          http://localhost:8081/diaries
+          loglevel=ERROR
+          java
+          -cp /opt/diaries/lib/diaries-responder.jar
+          com.rsmaxwell.diaries.responder.health.ResponderHealthCheck
+          --config /config/responder.json
       interval: 10s
       timeout: 5s
       retries: 12
