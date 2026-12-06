@@ -512,11 +512,16 @@ def list_managed(config: Config, source: SnapshotSource) -> list[tuple[str, date
     return snapshots
 
 
-def managed_snapshot_sets(config: Config) -> tuple[list[tuple[str, datetime]], dict[str, set[str]]]:
+def managed_snapshot_sets(
+    config: Config,
+    *,
+    inventory: dict[str, list[tuple[str, datetime, Path]]] | None = None,
+) -> tuple[list[tuple[str, datetime]], dict[str, set[str]]]:
     by_timestamp: dict[str, set[str]] = {}
     dates: dict[str, datetime] = {}
     for source in config.sources:
-        for name, dt, _ in list_managed(config, source):
+        entries = list_managed(config, source) if inventory is None else inventory[source.name]
+        for name, dt, _ in entries:
             by_timestamp.setdefault(name, set()).add(source.name)
             dates[name] = dt
     complete_names = set(config.required_snapshot_sources or (source.name for source in config.sources))
@@ -1651,7 +1656,8 @@ def qgroup_status(path: Path, *, timeout_seconds: int = 8, warning_threshold: in
 
 def show_status(config: Config) -> None:
     preflight(config)
-    complete, incomplete = managed_snapshot_sets(config)
+    inventory = {source.name: list_managed(config, source) for source in config.sources}
+    complete, incomplete = managed_snapshot_sets(config, inventory=inventory)
     print(f"snapshot_root={config.snapshot_root}")
     print(f"filesystem={filesystem_type(config.snapshot_root)}")
     for line in qgroup_status(config.snapshot_root):
@@ -1664,7 +1670,20 @@ def show_status(config: Config) -> None:
     )
     print(f"complete_timestamp_sets={len(complete)};incomplete_timestamp_sets={len(incomplete)}")
     for source in config.sources:
-        print(f"source={source.name}:{source.source};managed_snapshots={len(list_managed(config, source))}")
+        print(f"source={source.name}:{source.source};managed_snapshots={len(inventory[source.name])}")
+
+    # Use the same inventory for the summary and recent rows. A complete set
+    # may omit optional sources; display only sources actually present.
+    present: dict[str, set[str]] = {}
+    for source, entries in inventory.items():
+        for name, _, _ in entries:
+            present.setdefault(name, set()).add(source)
+    complete_names = {name for name, _ in complete}
+    rows = [(name, 'COMPLETE' if name in complete_names else 'INCOMPLETE',
+             ','.join(sorted(present[name])))
+            for name in sorted(present, reverse=True)[:5]]
+    print()
+    print_table('RECENT BTRFS SNAPSHOTS (LATEST 5)', ('Timestamp UTC', 'State', 'Sources'), rows)
 
 
 def with_lock(path: Path, *, shared: bool = False, nonblocking: bool = True,

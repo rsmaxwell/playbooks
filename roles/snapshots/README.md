@@ -102,6 +102,11 @@ The qgroup query is bounded to 8 seconds and cannot trigger cleanup or quota
 rescan. A query error leaves normal status behaviour intact. Warnings appear
 when stale records exceed 100 or any under-deletion entries are reported.
 
+After the existing health summary, `status` lists up to five newest snapshot
+timestamp sets in descending UTC order, with their completion state and
+actually present sources. Incomplete sets are included in the same ordering.
+The full `list` command is unchanged.
+
 
 ## 0039-DEF native prune identity diagnostics (source change, deployment pending)
 
