@@ -1,0 +1,11 @@
+{
+  "jobName": "paho-java-pipeline",
+  "jenkins": { "jobFullName": "paho-java-pipeline/main" },
+  "artifacts": [
+    {
+      "groupId": "com.rsmaxwell.paho",
+      "artifactId": "org.eclipse.paho.mqttv5.client",
+      "repositoryUrl": "https://pluto.rsmaxwell.co.uk/archiva/repository/integration"
+    }
+  ]
+}
