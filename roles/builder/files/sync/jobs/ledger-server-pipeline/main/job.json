@@ -1,0 +1,5 @@
+{
+  "jobName": "ledger-server-pipeline",
+  "jenkins": { "jobFullName": "ledger-server-pipeline/main" },
+  "dockerImages": [{ "image": "rsmaxwell/ledger-server" }]
+}
