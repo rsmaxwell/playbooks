@@ -28,8 +28,16 @@ services:
       - "{{ infrastructure_project_dir }}/nginx/log:/var/log/nginx"
     networks:
       - shared
+{% if infrastructure_kind_network %}
+      - kind
+{% endif %}
 
 networks:
   shared:
     external: true
     name: "{{ shared_network_name }}"
+{% if infrastructure_kind_network %}
+  kind:
+    external: true
+    name: "{{ infrastructure_kind_network }}"
+{% endif %}

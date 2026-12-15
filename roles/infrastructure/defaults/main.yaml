@@ -2,3 +2,8 @@
 projects_dir: "{{ ansible_facts['env']['HOME'] }}/projects"
 infrastructure_project_dir: "{{ projects_dir }}/infrastructure"
 
+
+# Docker network of a kind cluster on this host (normally "kind"). When set, the shared
+# nginx also joins it, so that it can reach cluster NodePorts by the node container's
+# name (e.g. Jenkins at kind-control-plane:32000) instead of through a published port.
+infrastructure_kind_network: ""
