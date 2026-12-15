@@ -25,4 +25,5 @@ strict-crumb-issuer
 timestamper
 workflow-aggregator
 ws-cleanup
-publish-over-sshjunit
+publish-over-ssh
+junit
