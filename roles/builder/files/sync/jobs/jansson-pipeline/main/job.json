@@ -1,0 +1,12 @@
+{
+  "jobName": "jansson-pipeline",
+  "jenkins": { "jobFullName": "jansson-pipeline/main" },
+  "artifacts": [
+    {
+      "groupId": "com.rsmaxwell.jansson",
+      "artifactId": "jansson_linux_amd64",
+      "repositoryUrl": "https://pluto.rsmaxwell.co.uk/archiva/repository/releases",
+      "repositoryName": "releases"
+    }
+  ]
+}

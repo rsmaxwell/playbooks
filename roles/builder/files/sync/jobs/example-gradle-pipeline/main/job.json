@@ -1,0 +1,12 @@
+{
+  "jobName": "example-gradle-pipeline",
+  "jenkins": { "jobFullName": "example-gradle-pipeline/main" },
+  "artifacts": [
+    {
+      "groupId": "com.rsmaxwell.example",
+      "artifactId": "example-gradle",
+      "repositoryUrl": "https://pluto.rsmaxwell.co.uk/archiva/repository/releases",
+      "repositoryName": "releases"
+    }
+  ]
+}

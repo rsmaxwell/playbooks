@@ -1,0 +1,12 @@
+{
+  "jobName": "example-cpp-pipeline",
+  "jenkins": { "jobFullName": "example-cpp-pipeline/main" },
+  "artifacts": [
+    {
+      "groupId": "com.rsmaxwell.example",
+      "artifactId": "example-cpp_linux_amd64",
+      "repositoryUrl": "https://pluto.rsmaxwell.co.uk/archiva/repository/releases",
+      "repositoryName": "releases"
+    }
+  ]
+}

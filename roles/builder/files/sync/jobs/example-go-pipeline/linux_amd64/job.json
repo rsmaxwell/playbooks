@@ -1,0 +1,12 @@
+{
+  "jobName": "example-go-pipeline",
+  "jenkins": { "jobFullName": "example-go-pipeline/linux_amd64" },
+  "artifacts": [
+    {
+      "groupId": "com.rsmaxwell.example",
+      "artifactId": "example-go_linux_amd64",
+      "repositoryUrl": "https://pluto.rsmaxwell.co.uk/archiva/repository/releases",
+      "repositoryName": "releases"
+    }
+  ]
+}
