@@ -6,15 +6,10 @@ cd ~/projects/builder
 # make sure the 'kind' cluster exists
 #
 found=false
-output="$(docker ps | wc -l)"
-if [ "${output}" -le 1 ]; then
-    echo "no docker containers are running"
-else
-    output=$(kind get clusters)
-    if [ "${output}" = "kind" ]; then
-        echo "the 'kind' cluster already exists"
-        found=true
-    fi
+# "kind get clusters" also lists a cluster whose node container is stopped.
+if kind get clusters 2>/dev/null | grep -qx kind; then
+    echo "the 'kind' cluster already exists"
+    found=true
 fi
 
 if [ "${found}" = false ]; then

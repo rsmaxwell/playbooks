@@ -30,6 +30,14 @@
     - "{{ builder_project_dir }}/images"
     - "{{ builder_project_dir }}/images/diaries-editor"
 
+# Jenkins runs as uid 1000 (podSecurityContext); the directory must exist before the
+# kind cluster is created, or Docker creates it owned by root.
+- name: builder:copy | Create the Jenkins data directory
+  ansible.builtin.file:
+    path: "{{ builder_jenkins_data_dir }}"
+    state: directory
+    mode: "0750"
+
 
 - name: builder:copy | Synchronize files
   ansible.posix.synchronize:

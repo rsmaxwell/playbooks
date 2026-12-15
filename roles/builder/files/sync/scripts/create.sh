@@ -5,15 +5,20 @@ cd ~/projects/builder
 
 echo "make sure the 'kind' cluster exists"
 found=false
-output="$(docker ps | wc -l)"
-if [ "${output}" -le 1 ]; then
-    echo "no docker containers are running"
-else
-    output=$(kind get clusters)
-    if [ "${output}" = "kind" ]; then
-        found=true
-    fi
+# "kind get clusters" also lists a cluster whose node container is stopped.
+if kind get clusters 2>/dev/null | grep -qx kind; then
+    found=true
 fi
+
+# Directories mounted into the node (extraMounts) must exist first, or Docker creates
+# them owned by root. The builder playbook creates them.
+for dir in $(awk '$1 == "-" && $2 == "hostPath:" { gsub(/"/, "", $3); print $3 }' files/cluster.yaml); do
+    if [ ! -d "${dir}" ]; then
+        echo "Error: $0[${LINENO}]"
+        echo "mounted directory '${dir}' does not exist; run the builder playbook first"
+        exit 1
+    fi
+done
 
 if [ "${found}" = false ]; then
     echo "creating the 'kind' cluster"
@@ -295,6 +300,14 @@ fi
 
 echo "create jobs" 
 ./scripts/create-jobs.sh
+result=$?
+if [ ! ${result} -eq 0 ]; then
+    echo "Error: $0[${LINENO}]: ${result}"
+    exit 1
+fi
+
+echo "activate the Jenkins route in the shared nginx"
+./scripts/start.sh
 result=$?
 if [ ! ${result} -eq 0 ]; then
     echo "Error: $0[${LINENO}]: ${result}"

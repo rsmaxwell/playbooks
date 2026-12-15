@@ -1,15 +1,22 @@
 apiVersion: kind.x-k8s.io/v1alpha4
 kind: Cluster
 
+# Only pluto uses the Kubernetes API (kubectl, helm); other hosts SSH to pluto first.
 networking:
-  apiServerAddress: {{ host_address }}
+  apiServerAddress: "127.0.0.1"
   apiServerPort: 30350
 
 nodes:
 - role: control-plane
+  # Jenkins' home lives on pluto's disk (jenkins-pv uses /mnt/jenkins-data), so it
+  # survives recreating the cluster. The other volumes are caches, recreated by create.sh.
+  extraMounts:
+  - hostPath: "{{ builder_jenkins_data_dir }}"
+    containerPath: /mnt/jenkins-data
+  # Jenkins SSH CLI (create-jobs.sh, alias admin-at-jenkins-at-pluto) for this host only.
+  # Jenkins HTTP (NodePort 32000) is not published: the shared nginx reaches it over the
+  # Docker network "kind" (kind-control-plane:32000).
   extraPortMappings:
-  - containerPort: 32000
-    hostPort: 32000
   - containerPort: 31000
     hostPort: 31000
-
+    listenAddress: "127.0.0.1"

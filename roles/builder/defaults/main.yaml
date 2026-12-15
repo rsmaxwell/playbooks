@@ -10,3 +10,7 @@ jenkins_nginx_config_dir:              "{{ infrastructure_project_dir }}/nginx/c
 jenkins_nginx_source_file:             "{{ jenkins_nginx_config_dir }}/files/jenkins.conf"
 jenkins_nginx_location_file:           "{{ jenkins_nginx_config_dir }}/conf.d/locations/jenkins.conf"
 jenkins_nginx_location_symlink_target: "../../files/jenkins.conf"
+
+# Jenkins home on the host, mounted into the kind node as /mnt/jenkins-data
+# (cluster.yaml.j2), so that it survives recreating the cluster (0078-DEF).
+builder_jenkins_data_dir: "{{ ansible_facts['env']['HOME'] }}/builder-data/jenkins"
