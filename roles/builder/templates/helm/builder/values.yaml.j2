@@ -23,7 +23,7 @@ image:
     tag: "latest"
   jenkins:
     name: "rsmaxwell/jenkins"
-    tag: "2.568.2"
+    tag: "{{ builder_jenkins_version }}"
     env:
       name: "JAVA_OPTS"
       value: "-Djenkins.install.runSetupWizard=false -Dorg.jenkinsci.plugins.durabletask.BourneShellScript.LAUNCH_DIAGNOSTICS=true"

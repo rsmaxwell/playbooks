@@ -90,6 +90,7 @@
     - { path: "images/diaries-editor/build.sh", mode: '0744' }
     - { path: "images/jenkins/build.sh", mode: '0744' }
     - { path: "images/jenkins/Dockerfile", mode: '0644' }
+    - { path: "helm/builder/values.yaml", mode: '0664' }
 
 
 - name: builder:copy | Template Jenkins job seeding script
