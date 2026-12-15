@@ -5,20 +5,17 @@
     {
       "groupId": "com.rsmaxwell.mqtt.rpc",
       "artifactId": "mqtt-rpc-common",
-      "repositoryUrl": "https://pluto.rsmaxwell.co.uk/archiva/repository/releases",
-      "repositoryName": "releases"
+      "repositoryUrl": "https://pluto.rsmaxwell.co.uk/archiva/repository/integration"
     },
     {
       "groupId": "com.rsmaxwell.mqtt.rpc",
       "artifactId": "mqtt-rpc-requestor",
-      "repositoryUrl": "https://pluto.rsmaxwell.co.uk/archiva/repository/releases",
-      "repositoryName": "releases"
+      "repositoryUrl": "https://pluto.rsmaxwell.co.uk/archiva/repository/integration"
     },
     {
       "groupId": "com.rsmaxwell.mqtt.rpc",
       "artifactId": "mqtt-rpc-responder",
-      "repositoryUrl": "https://pluto.rsmaxwell.co.uk/archiva/repository/releases",
-      "repositoryName": "releases"
+      "repositoryUrl": "https://pluto.rsmaxwell.co.uk/archiva/repository/integration"
     }
   ]
 }

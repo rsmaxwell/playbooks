@@ -5,8 +5,7 @@
     {
       "groupId": "com.rsmaxwell.example",
       "artifactId": "example-maven",
-      "repositoryUrl": "https://pluto.rsmaxwell.co.uk/archiva/repository/releases",
-      "repositoryName": "releases"
+      "repositoryUrl": "https://pluto.rsmaxwell.co.uk/archiva/repository/integration"
     }
   ]
 }
