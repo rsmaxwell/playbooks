@@ -24,6 +24,8 @@ spec:
           env:
             - name: {{ .Values.image.jenkins.env.name }}
               value: {{ .Values.image.jenkins.env.value }}
+            - name: JENKINS_OPTS
+              value: {{ printf "--prefix=%s" .Values.contextPath | quote }}
           resources:
             limits:
               memory: "2Gi"
@@ -38,7 +40,7 @@ spec:
               containerPort: {{ .Values.ports.jnlp.port }}
           livenessProbe:
             httpGet:
-              path: "/login"
+              path: {{ printf "%s/login" .Values.contextPath | quote }}
               port: {{ .Values.ports.http.port }}
             initialDelaySeconds: 180
             periodSeconds: 10
@@ -46,7 +48,7 @@ spec:
             failureThreshold: 5
           readinessProbe:
             httpGet:
-              path: "/login"
+              path: {{ printf "%s/login" .Values.contextPath | quote }}
               port: {{ .Values.ports.http.port }}
             initialDelaySeconds: 120
             periodSeconds: 10

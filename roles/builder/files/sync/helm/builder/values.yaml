@@ -50,6 +50,10 @@ container:
   jenkins: jenkins
 
 
+# Path under which Jenkins serves (Jenkins --prefix). Must match the nginx
+# "location /jenkins/" route and the jenkins_url / jenkins_k8s_url inventory variables.
+contextPath: "/jenkins"
+
 podSecurityContext:
   fsGroup: 1000
   runAsUser: 1000
