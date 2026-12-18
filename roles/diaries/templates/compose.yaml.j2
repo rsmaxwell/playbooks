@@ -158,7 +158,7 @@ services:
       test:
         [
           "CMD-SHELL",
-          "wget --quiet --spider http://localhost:8080/diaries-editor/ || exit 1",
+          "wget --quiet --spider http://localhost:8080/health/ready || exit 1",
         ]
       interval: 10s
       timeout: 5s
