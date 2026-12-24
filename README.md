@@ -2,11 +2,11 @@
 
 Ansible playbooks and roles for configuring the Ubuntu hosts, backup systems,
 shared infrastructure and application deployments. The primary Playbooks
-working copy is `/home/richard/playbooks` on the controller `mango`.
+working copy is `/home/richard/ansible-controller/playbooks` on the controller `mango`.
 
 ## Entry points
 
-Run these from an SSH terminal on **mango**, in `/home/richard/playbooks`.
+Run these from an SSH terminal on **mango**, in `/home/richard/ansible-controller/playbooks`.
 Ansible uses its configured default inventory under `/etc/ansible`.
 
 | Playbook | Function |
@@ -40,7 +40,7 @@ For example, preview the two backup deployment entry points **without making
 changes**:
 
 ```bash
-cd /home/richard/playbooks
+cd /home/richard/ansible-controller/playbooks
 ansible-playbook backup-collection.yaml --limit mars --check \
   --vault-password-file ~/.vault_pass.txt
 ansible-playbook btrfs-replication.yaml --limit 'mars,backup' --check \
@@ -96,7 +96,7 @@ file `/etc/ansible/group_vars/all/btrfs-maintenance-schedule.yaml` using your
 normal privileged editor or WinSCP workflow, then check the effective values:
 
 ```bash
-cd /home/richard/playbooks
+cd /home/richard/ansible-controller/playbooks
 ansible-inventory --host mars --yaml --vault-password-file ~/.vault_pass.txt
 ansible-inventory --host backup --yaml --vault-password-file ~/.vault_pass.txt
 ```
@@ -108,7 +108,7 @@ the obsolete `mars` host override for source-prune scheduling.
 Preview, inspect, and apply the normal roles (never modify timers manually):
 
 ```bash
-cd /home/richard/playbooks
+cd /home/richard/ansible-controller/playbooks
 ansible-playbook snapshots.yaml --limit mars --tags snapshots \
   --check --vault-password-file ~/.vault_pass.txt
 ansible-playbook btrfs-replication.yaml --limit 'mars,backup' \
