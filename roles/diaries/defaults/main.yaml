@@ -95,8 +95,8 @@ diaries_editor_image_name: rsmaxwell/diaries-editor
 diaries_reader_image_name: rsmaxwell/diaries-reader
 diaries_responder_image_name: rsmaxwell/diaries-responder
 
-diaries_editor_image_tag: "0.0.9-build-118"
-diaries_reader_image_tag: "0.0.9-build-46"
+diaries_editor_image_tag: "0.0.9-build-119"
+diaries_reader_image_tag: "0.0.9-build-47"
 diaries_responder_image_tag: "0.0.9-build-118"
 
 diaries_hostname: "pluto.rsmaxwell.co.uk"
