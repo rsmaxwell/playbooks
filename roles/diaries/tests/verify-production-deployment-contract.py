@@ -45,6 +45,7 @@ SUPPORTED_SCRIPTS = {
     "fixed-dataset-capture.py",
     "fixed-dataset-refresh.py",
     "fixed-dataset-source-guard.py",
+    "migrate-db.sh",
     "production-complete-dataset.py",
     "restore-dataset.sh",
     "restore-db-from-binary.sh",
@@ -106,6 +107,10 @@ def main() -> int:
         role_readme = read("README.md")
         scripts_readme = read("files/sync/scripts/README.md")
 
+        require('"hibernate.hbm2ddl.auto" : "validate"' in responder_config and '"update"' not in responder_config,
+                "0107: Hibernate only validates the production schema; Flyway (migrate-db.sh) changes it")
+        require("migrate-db.sh" in scripts_readme and "check-baseline" in scripts_readme,
+                "0107: the Flyway migration command is documented")
         require("max_inflight_messages 20" in mosquitto and "max_queued_messages 0" in mosquitto,
                 "production broker keeps the complete retained-snapshot flow-control policy")
         require("max_queued_messages 10000" not in mosquitto,

@@ -33,6 +33,7 @@ dataset-backup-manifest.py
 fixed-dataset-capture.py
 fixed-dataset-refresh.py
 fixed-dataset-source-guard.py
+migrate-db.sh
 production-complete-dataset.py
 restore-dataset.sh
 restore-db-from-binary.sh
@@ -55,6 +56,23 @@ They do not back up or restore the mutable Diaries Files tree.
 After `prepare`, later `apply`, `rollback` and `postflight` commands may safely use the backup ID printed by the restore tooling. The prepared restore state pins the exact resolved source directory. This prevents a newer `diaries-backup` publication, or a same-ID directory elsewhere, from silently changing the media used by an in-progress restore. If the pinned directory disappears, continuation fails closed.
 
 `complete-dataset-manifest.py`, `complete-dataset-verification.py`, `complete-dataset-restore-stage.py` and `complete-dataset-postflight.py` are the shared schema/inventory validators used by the production orchestrator. Their media semantics are intentionally the same as the local Windows tooling.
+
+## Schema migrations (0107)
+
+The Responder schema is owned by Flyway migrations packaged in the Responder (`db/migration`, V1 is the verified
+baseline). The Responder only validates the schema when it starts and exits if migrations are missing; Hibernate is
+set to `validate` and never changes the schema. `migrate-db.sh` is the separate, explicit migration step:
+
+- `migrate-db.sh info` / `validate` - show or check the schema version (read-only);
+- `migrate-db.sh check-baseline --image <new image>` - equivalence check of the live schema against the image's V1
+  (read-only), report in `data/schema-checks/`;
+- `migrate-db.sh baseline --report data/schema-checks/<report> --image <new image>` - once only, after a PASS report:
+  database backup, then register the database at version 1;
+- `migrate-db.sh migrate --image <new image>` - database backup, stop the Responder, apply pending migrations, start
+  the Responder again. Run it before deploying a Responder that brings new migrations.
+
+All commands run the Responder image in a one-off container on the database network with the deployed
+`config/responder/responder.json`.
 
 ## Production storage invariant
 

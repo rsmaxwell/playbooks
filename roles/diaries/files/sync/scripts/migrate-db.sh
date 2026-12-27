@@ -1,0 +1,104 @@
+#!/usr/bin/env bash
+# Flyway schema migrations for the installed Diaries production stack (0107-FEAT).
+#
+# The Responder only validates its schema at start (and exits if it is not ready); this command is the separate,
+# explicit migration step. It runs MigrateDatabase from a Responder image in a one-off container on the database's
+# Docker network, with the deployed config/responder/responder.json.
+#
+# Usage (from the production project directory or its scripts directory):
+#   migrate-db.sh info            [--image IMAGE]
+#   migrate-db.sh validate        [--image IMAGE]
+#   migrate-db.sh check-baseline  [--image IMAGE]      equivalence check; writes data/schema-checks/equivalence-*.txt
+#   migrate-db.sh baseline        --report FILE [--image IMAGE]   once only: database backup, then register version 1
+#   migrate-db.sh migrate         [--image IMAGE]      database backup, stop the Responder, migrate, start it again
+#
+# IMAGE defaults to the image of the running diaries-responder container. Use --image with the NEW Responder image
+# before deploying it, so the schema is ready when it starts. `migrate` restarts the existing Responder container;
+# a migration that the running (older) Responder cannot work with needs a maintenance window instead: stop, migrate,
+# then deploy the new image.
+set -euo pipefail
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_DIR="$(cd -- "${SCRIPT_DIR}/.." && pwd)"
+COMPOSE_FILE="${PROJECT_DIR}/compose.yaml"
+ENV_FILE="${PROJECT_DIR}/.env"
+CONFIG_FILE="${PROJECT_DIR}/config/responder/responder.json"
+CHECK_DIR="${PROJECT_DIR}/data/schema-checks"
+DB_SERVICE="${DIARIES_DB_SERVICE:-diaries-db}"
+RESPONDER_SERVICE="${DIARIES_RESPONDER_SERVICE:-diaries-responder}"
+APP_JAR=/opt/diaries/lib/diaries-responder.jar
+TOOL=com.rsmaxwell.diaries.responder.MigrateDatabase
+
+usage() { sed -n '2,19p' "$0" >&2; exit 2; }
+[[ $# -ge 1 ]] || usage
+COMMAND="$1"; shift
+IMAGE=""; REPORT=""
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --image) IMAGE="${2:?}"; shift 2 ;;
+        --report) REPORT="${2:?}"; shift 2 ;;
+        *) usage ;;
+    esac
+done
+
+[[ -f "${COMPOSE_FILE}" && -f "${ENV_FILE}" && -f "${CONFIG_FILE}" ]] \
+    || { echo "ERROR: Diaries runtime files are incomplete under ${PROJECT_DIR}." >&2; exit 1; }
+cd "${PROJECT_DIR}"
+compose() { docker compose --file "${COMPOSE_FILE}" --env-file "${ENV_FILE}" "$@"; }
+
+DB_CONTAINER="$(compose ps -q "${DB_SERVICE}")"
+[[ -n "${DB_CONTAINER}" ]] || { echo "ERROR: database service '${DB_SERVICE}' is not running." >&2; exit 1; }
+NETWORK="$(docker inspect -f '{{range $name, $_ := .NetworkSettings.Networks}}{{$name}} {{end}}' "${DB_CONTAINER}" | awk '{print $1}')"
+DB_NAME="$(compose exec -T "${DB_SERVICE}" printenv POSTGRES_DB)"
+DB_USERNAME="$(compose exec -T "${DB_SERVICE}" printenv POSTGRES_USER)"
+if [[ -z "${IMAGE}" ]]; then
+    RESPONDER_CONTAINER="$(compose ps -q "${RESPONDER_SERVICE}")"
+    [[ -n "${RESPONDER_CONTAINER}" ]] || { echo "ERROR: no running ${RESPONDER_SERVICE}; give --image." >&2; exit 1; }
+    IMAGE="$(docker inspect -f '{{.Config.Image}}' "${RESPONDER_CONTAINER}")"
+fi
+mkdir -p "${CHECK_DIR}"
+echo "Database:  ${DB_NAME} (service ${DB_SERVICE}, network ${NETWORK})"
+echo "Image:     ${IMAGE}"
+echo "Command:   ${COMMAND}"
+echo
+
+tool() {
+    docker run --rm --network "${NETWORK}" \
+        -v "${CONFIG_FILE}:/config/responder.json:ro" -v "${CHECK_DIR}:/checks:ro" \
+        --entrypoint java "${IMAGE}" -cp "${APP_JAR}" "${TOOL}" --config /config/responder.json "$@"
+}
+backup() {
+    echo "Database backup before ${COMMAND}:"
+    "${SCRIPT_DIR}/backup-db-to-binary.sh"
+    echo
+}
+
+case "${COMMAND}" in
+    info|validate)
+        tool "${COMMAND}" ;;
+    check-baseline)
+        WORK="$(mktemp -d)"; trap 'rm -rf "${WORK}"' EXIT
+        docker run --rm --entrypoint cat "${IMAGE}" /opt/diaries/bin/verify-schema-equivalence.sh > "${WORK}/check.sh"
+        tool print-baseline > "${WORK}/V1__baseline.sql"
+        REPORT_FILE="${CHECK_DIR}/equivalence-${DB_NAME}-$(date -u +%Y%m%d-%H%M%SZ).txt"
+        bash "${WORK}/check.sh" "${DB_CONTAINER}" "${DB_USERNAME}" "${DB_NAME}" "${WORK}/V1__baseline.sql" "${REPORT_FILE}"
+        echo "Report: ${REPORT_FILE}" ;;
+    baseline)
+        [[ -n "${REPORT}" ]] || { echo "ERROR: baseline needs --report data/schema-checks/equivalence-*.txt" >&2; exit 1; }
+        REPORT_PATH="$(cd "$(dirname "${REPORT}")" && pwd)/$(basename "${REPORT}")"
+        [[ "$(dirname "${REPORT_PATH}")" == "${CHECK_DIR}" && -f "${REPORT_PATH}" ]] \
+            || { echo "ERROR: the report must be a file in ${CHECK_DIR}" >&2; exit 1; }
+        backup
+        tool baseline --equivalence-report "/checks/$(basename "${REPORT_PATH}")" ;;
+    migrate)
+        backup
+        RESTART=no
+        if [[ -n "$(compose ps -q --status running "${RESPONDER_SERVICE}")" ]]; then
+            compose stop "${RESPONDER_SERVICE}"; RESTART=yes
+        fi
+        status=0
+        tool migrate || status=$?
+        if [[ "${RESTART}" == yes ]]; then compose start "${RESPONDER_SERVICE}"; fi
+        exit "${status}" ;;
+    *) usage ;;
+esac
