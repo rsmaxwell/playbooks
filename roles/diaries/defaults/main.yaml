@@ -95,15 +95,9 @@ diaries_editor_image_name: rsmaxwell/diaries-editor
 diaries_reader_image_name: rsmaxwell/diaries-reader
 diaries_responder_image_name: rsmaxwell/diaries-responder
 
-# 0109-CHG: the Responder's runtime database account (data rights only). The migration/owner account stays the
-# PostgreSQL superuser (diaries_db_username). Its password, diaries_db_runtime_password, must be defined in the
-# private inventory/vault: at least 12 printable ASCII characters, no spaces. "migrate-db.sh accounts" creates the
-# role and sets the password; every "migrate-db.sh migrate" grants it its rights.
-diaries_db_runtime_username: diaries_runtime
-
 diaries_editor_image_tag: "0.0.9-build-119"
 diaries_reader_image_tag: "0.0.9-build-47"
-diaries_responder_image_tag: "0.0.9-build-124"
+diaries_responder_image_tag: "0.0.9-build-125"
 
 diaries_hostname: "pluto.rsmaxwell.co.uk"
 
