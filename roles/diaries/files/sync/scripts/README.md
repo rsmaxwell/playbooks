@@ -90,6 +90,11 @@ All commands run the Responder image in a one-off container on the database netw
   it fails, the Responder is left stopped: fix the cause and run `migrate-db.sh after-restore`.
 - `accounts` and `after-restore` need a Responder image from 0109 onwards.
 
+Since 0111 the Responder JAR is a Spring Boot JAR: the compose health check and `migrate-db.sh` start
+`ResponderHealthCheck` and `MigrateDatabase` with `java -Dloader.main=<class> -cp <jar>
+org.springframework.boot.loader.launch.PropertiesLauncher ...`. `migrate-db.sh --image` therefore needs a Responder
+image from 0111 (0.0.9-build-126) onwards.
+
 ## Production storage invariant
 
 The production PostgreSQL dataset and mutable Files root are one durable pair:

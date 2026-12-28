@@ -20,6 +20,9 @@
 # a migration that the running (older) Responder cannot work with needs a maintenance window instead: stop, migrate,
 # then deploy the new image.
 #
+# 0111: the Responder JAR is a Spring Boot JAR, so MigrateDatabase starts through Boot's PropertiesLauncher; this
+# needs a Responder image from 0111 (0.0.9-build-126) onwards.
+#
 # 0109: every migrate ends with the Responder's afterMigrate callback, which grants the runtime account its data
 # rights (needed again after any restore: backups are taken with --no-privileges). "accounts" needs a Responder image
 # from 0109 onwards.
@@ -35,6 +38,7 @@ DB_SERVICE="${DIARIES_DB_SERVICE:-diaries-db}"
 RESPONDER_SERVICE="${DIARIES_RESPONDER_SERVICE:-diaries-responder}"
 APP_JAR=/opt/diaries/lib/diaries-responder.jar
 TOOL=com.rsmaxwell.diaries.responder.MigrateDatabase
+LAUNCHER=org.springframework.boot.loader.launch.PropertiesLauncher
 
 usage() { sed -n '2,25p' "$0" >&2; exit 2; }
 [[ $# -ge 1 ]] || usage
@@ -73,7 +77,8 @@ echo
 tool() {
     docker run --rm --network "${NETWORK}" \
         -v "${CONFIG_FILE}:/config/responder.json:ro" -v "${CHECK_DIR}:/checks:ro" \
-        --entrypoint java "${IMAGE}" -cp "${APP_JAR}" "${TOOL}" --config /config/responder.json "$@"
+        --entrypoint java "${IMAGE}" -Dloader.main="${TOOL}" -cp "${APP_JAR}" "${LAUNCHER}" \
+        --config /config/responder.json "$@"
 }
 backup() {
     echo "Database backup before ${COMMAND}:"

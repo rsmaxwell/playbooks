@@ -135,8 +135,9 @@ services:
         - >-
           loglevel=ERROR
           java
+          -Dloader.main=com.rsmaxwell.diaries.responder.health.ResponderHealthCheck
           -cp /opt/diaries/lib/diaries-responder.jar
-          com.rsmaxwell.diaries.responder.health.ResponderHealthCheck
+          org.springframework.boot.loader.launch.PropertiesLauncher
           --config /config/responder.json
       interval: 10s
       timeout: 5s

@@ -134,6 +134,11 @@ def main() -> int:
                 "0109: the complete-dataset restore re-applies the runtime account rights")
         require("diaries_db_runtime_username: diaries_runtime" in defaults,
                 "0109: the runtime role name has a default")
+        launcher = "org.springframework.boot.loader.launch.PropertiesLauncher"
+        require(launcher in compose and "-Dloader.main=com.rsmaxwell.diaries.responder.health.ResponderHealthCheck" in compose,
+                "0111: the Responder health check starts through the Spring Boot launcher")
+        require(launcher in migrate_script and '-Dloader.main="${TOOL}"' in migrate_script,
+                "0111: migrate-db.sh starts MigrateDatabase through the Spring Boot launcher")
         require("max_inflight_messages 20" in mosquitto and "max_queued_messages 0" in mosquitto,
                 "production broker keeps the complete retained-snapshot flow-control policy")
         require("max_queued_messages 10000" not in mosquitto,
