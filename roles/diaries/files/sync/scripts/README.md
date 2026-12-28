@@ -68,11 +68,27 @@ set to `validate` and never changes the schema. `migrate-db.sh` is the separate,
   (read-only), report in `data/schema-checks/`;
 - `migrate-db.sh baseline --report data/schema-checks/<report> --image <new image>` - once only, after a PASS report:
   database backup, then register the database at version 1;
-- `migrate-db.sh migrate --image <new image>` - database backup, stop the Responder, apply pending migrations, start
-  the Responder again. Run it before deploying a Responder that brings new migrations.
+- `migrate-db.sh migrate --image <new image>` - database backup, stop the Responder, `accounts`, apply pending
+  migrations (the runtime grants are re-applied every time), start the Responder again. Run it before deploying a Responder that brings new migrations.
 
-All commands run the Responder image in a one-off container on the database network with the deployed
-`config/responder/responder.json`.
+All commands run the Responder image in a one-off container on the database network with
+`config/responder/migrate.json`.
+
+## Database accounts (0109)
+
+- The PostgreSQL superuser (`POSTGRES_USER`, `diaries_db_username`) owns the schema and is the migration account.
+  Only one-off steps use it: `migrate-db.sh` (through `config/responder/migrate.json`, mode 0600) and the backup and
+  restore scripts.
+- The running Responder connects only as the runtime account `diaries_runtime` (`diaries_db_runtime_username`, `users[0]`
+  in `config/responder/responder.json`): data rights only, no DDL.
+- `migrate-db.sh accounts` creates the runtime role or resets its attributes and password from the inventory (the
+  password is sent to PostgreSQL only as a SCRAM verifier). `migrate-db.sh migrate` runs `accounts` first, and every
+  migrate ends with the Responder's `afterMigrate` callback, which grants the runtime rights.
+- Backups are taken with `--no-privileges` and a restore re-creates the database, so the restore scripts
+  (`restore-db-from-binary.sh`, `restore-db-from-sql.sh` and the complete-dataset restore) run
+  `migrate-db.sh after-restore` (accounts + migrate, no extra backup, no restart) before the Responder starts again. If
+  it fails, the Responder is left stopped: fix the cause and run `migrate-db.sh after-restore`.
+- `accounts` and `after-restore` need a Responder image from 0109 onwards.
 
 ## Production storage invariant
 

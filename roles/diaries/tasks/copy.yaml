@@ -86,6 +86,25 @@
     var: scripts_sync_result.stdout_lines
 
 
+- name: diaries:copy | Check the runtime database account variables (0109)
+  ansible.builtin.assert:
+    that:
+      - diaries_db_runtime_username is defined
+      - diaries_db_runtime_username is match('^[a-z_][a-z0-9_]{0,62}$')
+      - diaries_db_runtime_username != diaries_db_username
+      - diaries_db_runtime_password is defined
+      - diaries_db_runtime_password is match('^[!-~]{12,}$')
+    fail_msg: >-
+      0109: define diaries_db_runtime_password (at least 12 printable ASCII characters, no spaces) in the private
+      inventory/vault; diaries_db_runtime_username must be a plain lower-case role name, not the superuser.
+    quiet: true
+
+- name: diaries:copy | Template the migration-only database configuration (0109)
+  ansible.builtin.template:
+    src: config/responder/migrate.json.j2
+    dest: "{{ diaries_project_dir }}/config/responder/migrate.json"
+    mode: '0600'
+
 - name: diaries:copy | Template files
   ansible.builtin.template:
     src: "{{ item.path }}.j2"

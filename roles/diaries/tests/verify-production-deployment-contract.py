@@ -111,6 +111,27 @@ def main() -> int:
                 "0107: Hibernate only validates the production schema; Flyway (migrate-db.sh) changes it")
         require("migrate-db.sh" in scripts_readme and "check-baseline" in scripts_readme,
                 "0107: the Flyway migration command is documented")
+        migrate_config = read("templates/config/responder/migrate.json.j2")
+        migrate_script = read("files/sync/scripts/migrate-db.sh")
+        require("diaries_db_runtime_username" in responder_config and "diaries_db_runtime_password" in responder_config
+                and "postgres_username_1" not in responder_config,
+                "0109: the running Responder's users[0] is the runtime account")
+        require('"admin"' in migrate_config and "diaries_db_runtime_username" in migrate_config
+                and "mqtt" not in migrate_config and "secret" not in migrate_config,
+                "0109: migrate.json holds only the database accounts the migration step needs")
+        require('config/responder/migrate.json' in migrate_script and "accounts" in migrate_script
+                and "after-restore)" in migrate_script,
+                "0109: migrate-db.sh uses migrate.json and manages the runtime account")
+        require("config/responder/migrate.json" in copy_tasks and "mode: '0600'" in copy_tasks
+                and "diaries_db_runtime_password is match" in copy_tasks,
+                "0109: Ansible checks the runtime account variables and renders migrate.json privately")
+        for restore in ("restore-db-from-binary.sh", "restore-db-from-sql.sh"):
+            require('migrate-db.sh" after-restore' in read(f"files/sync/scripts/{restore}"),
+                    f"0109: {restore} re-applies the runtime account rights")
+        require('"migrate-db.sh"), "after-restore"' in read("files/sync/scripts/production-complete-dataset.py"),
+                "0109: the complete-dataset restore re-applies the runtime account rights")
+        require("diaries_db_runtime_username: diaries_runtime" in defaults,
+                "0109: the runtime role name has a default")
         require("max_inflight_messages 20" in mosquitto and "max_queued_messages 0" in mosquitto,
                 "production broker keeps the complete retained-snapshot flow-control policy")
         require("max_queued_messages 10000" not in mosquitto,

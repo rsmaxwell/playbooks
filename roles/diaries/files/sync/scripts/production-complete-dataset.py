@@ -423,6 +423,8 @@ mkdir -p "$live/.image-staging"
         self.dc("exec", "-T", DB_SERVICE, "createdb", "--username", user, "--owner", user, name)
         self.dc("exec", "-T", DB_SERVICE, "pg_restore", "--exit-on-error", "--no-owner", "--no-privileges",
                 "--username", user, "--dbname", name, input_bytes=dump.read_bytes())
+        # 0109-CHG: re-create the runtime account's rights (the dump has none; the database was re-created).
+        run([str(self.script_dir / "migrate-db.sh"), "after-restore"], cwd=self.project)
 
     def manifest_verify(self, backup: Path, *, allow_partial: bool = False) -> dict[str, Any]:
         argv = [sys.executable, str(self.manifest_tool), "verify", "--backup-dir", str(backup)]

@@ -138,3 +138,13 @@ if ! docker compose --file "${COMPOSE_FILE}" --env-file "${ENV_FILE}" exec -T "$
 fi
 
 echo "Database restore completed successfully."
+
+# 0109-CHG: the dump has no privileges (--no-privileges) and the database was re-created, so grant the Responder's
+# runtime account its data rights again (accounts + migrate with the Responder image; no backup, no restart).
+echo "Re-applying the runtime database account and its rights..."
+if ! "${SCRIPT_DIR}/migrate-db.sh" after-restore; then
+    echo "ERROR: runtime account rights could not be re-applied; ${APPLICATION_SERVICE} has been left stopped." >&2
+    echo "       Fix the cause, then run: ${SCRIPT_DIR}/migrate-db.sh after-restore" >&2
+    APPLICATION_WAS_RUNNING=false
+    exit 1
+fi

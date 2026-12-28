@@ -3,33 +3,40 @@
 #
 # The Responder only validates its schema at start (and exits if it is not ready); this command is the separate,
 # explicit migration step. It runs MigrateDatabase from a Responder image in a one-off container on the database's
-# Docker network, with the deployed config/responder/responder.json.
+# Docker network, with config/responder/migrate.json (0109: the migration/owner account plus the runtime account;
+# the running Responder's responder.json has only the runtime account).
 #
 # Usage (from the production project directory or its scripts directory):
 #   migrate-db.sh info            [--image IMAGE]
 #   migrate-db.sh validate        [--image IMAGE]
+#   migrate-db.sh accounts        [--image IMAGE]      create/update the runtime role and its password (0109)
 #   migrate-db.sh check-baseline  [--image IMAGE]      equivalence check; writes data/schema-checks/equivalence-*.txt
 #   migrate-db.sh baseline        --report FILE [--image IMAGE]   once only: database backup, then register version 1
-#   migrate-db.sh migrate         [--image IMAGE]      database backup, stop the Responder, migrate, start it again
+#   migrate-db.sh migrate         [--image IMAGE]      backup, stop the Responder, accounts, migrate (re-grants), start
+#   migrate-db.sh after-restore   [--image IMAGE]      accounts + migrate, no backup, no restart (restore scripts)
 #
 # IMAGE defaults to the image of the running diaries-responder container. Use --image with the NEW Responder image
 # before deploying it, so the schema is ready when it starts. `migrate` restarts the existing Responder container;
 # a migration that the running (older) Responder cannot work with needs a maintenance window instead: stop, migrate,
 # then deploy the new image.
+#
+# 0109: every migrate ends with the Responder's afterMigrate callback, which grants the runtime account its data
+# rights (needed again after any restore: backups are taken with --no-privileges). "accounts" needs a Responder image
+# from 0109 onwards.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(cd -- "${SCRIPT_DIR}/.." && pwd)"
 COMPOSE_FILE="${PROJECT_DIR}/compose.yaml"
 ENV_FILE="${PROJECT_DIR}/.env"
-CONFIG_FILE="${PROJECT_DIR}/config/responder/responder.json"
+CONFIG_FILE="${PROJECT_DIR}/config/responder/migrate.json"
 CHECK_DIR="${PROJECT_DIR}/data/schema-checks"
 DB_SERVICE="${DIARIES_DB_SERVICE:-diaries-db}"
 RESPONDER_SERVICE="${DIARIES_RESPONDER_SERVICE:-diaries-responder}"
 APP_JAR=/opt/diaries/lib/diaries-responder.jar
 TOOL=com.rsmaxwell.diaries.responder.MigrateDatabase
 
-usage() { sed -n '2,19p' "$0" >&2; exit 2; }
+usage() { sed -n '2,25p' "$0" >&2; exit 2; }
 [[ $# -ge 1 ]] || usage
 COMMAND="$1"; shift
 IMAGE=""; REPORT=""
@@ -52,8 +59,9 @@ NETWORK="$(docker inspect -f '{{range $name, $_ := .NetworkSettings.Networks}}{{
 DB_NAME="$(compose exec -T "${DB_SERVICE}" printenv POSTGRES_DB)"
 DB_USERNAME="$(compose exec -T "${DB_SERVICE}" printenv POSTGRES_USER)"
 if [[ -z "${IMAGE}" ]]; then
-    RESPONDER_CONTAINER="$(compose ps -q "${RESPONDER_SERVICE}")"
-    [[ -n "${RESPONDER_CONTAINER}" ]] || { echo "ERROR: no running ${RESPONDER_SERVICE}; give --image." >&2; exit 1; }
+    # -a: also a stopped Responder (the restore scripts stop it before calling after-restore).
+    RESPONDER_CONTAINER="$(compose ps -a -q "${RESPONDER_SERVICE}")"
+    [[ -n "${RESPONDER_CONTAINER}" ]] || { echo "ERROR: no ${RESPONDER_SERVICE} container; give --image." >&2; exit 1; }
     IMAGE="$(docker inspect -f '{{.Config.Image}}' "${RESPONDER_CONTAINER}")"
 fi
 mkdir -p "${CHECK_DIR}"
@@ -74,8 +82,11 @@ backup() {
 }
 
 case "${COMMAND}" in
-    info|validate)
+    info|validate|accounts)
         tool "${COMMAND}" ;;
+    after-restore)
+        tool accounts
+        tool migrate ;;
     check-baseline)
         WORK="$(mktemp -d)"; trap 'rm -rf "${WORK}"' EXIT
         docker run --rm --entrypoint cat "${IMAGE}" /opt/diaries/bin/verify-schema-equivalence.sh > "${WORK}/check.sh"
@@ -97,7 +108,8 @@ case "${COMMAND}" in
             compose stop "${RESPONDER_SERVICE}"; RESTART=yes
         fi
         status=0
-        tool migrate || status=$?
+        tool accounts || status=$?
+        [[ "${status}" -ne 0 ]] || tool migrate || status=$?
         if [[ "${RESTART}" == yes ]]; then compose start "${RESPONDER_SERVICE}"; fi
         exit "${status}" ;;
     *) usage ;;

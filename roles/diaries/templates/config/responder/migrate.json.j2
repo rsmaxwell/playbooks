@@ -1,0 +1,20 @@
+{
+  "db" : {
+    "jdbc" : {
+        "dbms" : "postgresql",
+        "driver" : "org.postgresql.Driver"
+    },
+    "host" : "diaries-db",
+    "port" : 5432,
+    "database": "{{ diaries_db_name }}",
+    "admin" : {
+      "username" : "{{ diaries_db_username }}",
+      "password" : "{{ diaries_db_password }}"
+    },
+    "users" : [{
+        "username" : "{{ diaries_db_runtime_username }}",
+        "password" : "{{ diaries_db_runtime_password }}"
+      }
+    ]
+  }
+}
