@@ -116,6 +116,8 @@ def main() -> int:
         require("diaries_db_runtime_username" in responder_config and "diaries_db_runtime_password" in responder_config
                 and "postgres_username_1" not in responder_config,
                 "0109: the running Responder's users[0] is the runtime account")
+        require('"admin"' not in responder_config and "diaries_db_password" not in responder_config,
+                "0109: the running Responder's configuration has no migration/superuser account")
         require('"admin"' in migrate_config and "diaries_db_runtime_username" in migrate_config
                 and "mqtt" not in migrate_config and "secret" not in migrate_config,
                 "0109: migrate.json holds only the database accounts the migration step needs")
